@@ -202,3 +202,20 @@ Mongo database related:
     --katello-pulp-db-verify-ssl  Specifies whether a certificate is required from the other side of the connection, and
     --katello-pulp-db-write-concern  Write concern of 'majority' or 'all'. When 'all' is specified, 'w' is set to number of
 ```
+
+### SSL configuration
+Here is sample installer command that sets up Postgres databases with SSL verification. The Postgress server has its own CA. The CA cert used by Candlepin needs to be stored in system trust (`/etc/pki/java/cacerts`) as there is no other way to pass it to Candlepin
+
+```
+  foreman-installer -S katello \
+    --foreman-admin-password changeme \
+    --foreman-db-host postgres.example.com \
+    --foreman-db-password foreman \
+    --foreman-db-database foreman_2 \
+    --foreman-db-root-cert /etc/pki/ca-trust/source/anchors/ca-chain.cert.pem \
+    --katello-candlepin-db-host postgres.example.com \
+    --katello-candlepin-db-name candlepin_2 \
+    --katello-candlepin-db-password candlepin \
+    --katello-candlepin-db-ssl true \
+    --katello-candlepin-manage-db false
+```
