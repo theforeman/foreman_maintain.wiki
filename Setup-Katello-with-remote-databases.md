@@ -12,7 +12,7 @@
 There are two ways to deplay Katello/Foreman/Satellite with remote databases:
 
 1. Fresh install
-    * prepare Postgres server with databases for Foreman a Candlepin and dedicated users owning them
+    * prepare Postgres server with databases for Foreman and Candlepin and dedicated users owning them
     * prepare Mongo DB with user owning the pulp_database
     * prepare box where the Katello will be installed and make sure the databases are accessible from the box
     * run foreman-installer with right parameters pointing to the databases
