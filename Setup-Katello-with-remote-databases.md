@@ -1,4 +1,10 @@
+## Table of content
+* [High level](#high-level)
+* [Prepare remote Postgres](#prepare-postgres)
+* [Prepare remote Mongo](#prepare-mongo)
+
 # Setup Katello with remote databases
+<a id="high-level"></a>
 ## High level
 There are two ways to deplay Katello/Foreman/Satellite with remote databases:
 
@@ -17,10 +23,11 @@ There are two ways to deplay Katello/Foreman/Satellite with remote databases:
     * restore the DBs on remote servers
     * run foreman-installer with right parameters pointing to the databases. It re-configures the databases and start all the services with new DB locations
 
+<a id="prepare-postgres"></a>
 ## Prepare remote Postgres
 GOAL: To use remote Postgres database with Katello we have to:
 * be able to access the databases from katello box
-* the database user we use to connect to the database needs to own the database, i.e. it can create, alter and delete the tables, indexes and constraints. Note it is not required to be able to create the database itself
+* the database user we use to connect to the database needs to own the database, i.e. it can create, alter and delete the tables, indexes and constraints. Note it is not required to be able to create the database itself.
 
 ### Install postgress
 Warning: This is just minimal testing setup which is not suitable for production.
@@ -77,7 +84,36 @@ PGPASSWORD='<CANDLEPIN_PASSWORD>' psql -h postgres.example.com  -p 5432 -U candl
 ```
 If there are no errors we are done with database preparation. 
 
+<a id="prepare-mongo"></a>
 ## Prepare remote Mongo
+GOAL: To use remote Mongo database with Katello we have to:
+* be able to access the databases from katello box
+* the database user we use to connect to the database needs to own the database
+
+### Install Mongo DB
+Warning: This is just minimal testing setup which is not suitable for production.
+
+Assume our Mongo server has hostname `mongo.example.com`.
+Install and enable Mongo server
+``` 
+  yum -y localinstall https://dl.fedoraproject.org/pub/epel/epel-release-latest-7.noarch.rpm
+  yum install -y mongodb mongodb-server
+  systemctl start mongod
+  systemctl enable mongod
+```
+
+### Create Pulp user and database 
+```
+  mongo admin -u admin -p admin --eval "db.getSiblingDB('pulp_database').addUser('pulp', '<PULP_PASSWORD>')"
+```
+
+### Test it works
+From `katello.example.com` test the mongo DB is accessible:
+```
+  mongo --host mongo.example.com -u pulp -p <PULP_PASSWORD> --port 27017 --eval 'ping:1' pulp_database
+```
+If there are no errors we are done with database preparation. 
+
 
 ## Fresh install in detail
 
