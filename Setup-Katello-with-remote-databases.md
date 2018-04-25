@@ -3,7 +3,7 @@
 * [Prepare remote Postgres](#prepare-postgres)
 * [Prepare remote Mongo](#prepare-mongo)
 * [Fresh install in detail](#fresh-install)
-* [Moving existing Katello in details](#move-databases)
+* [Migration of existing Katello in details](#migrate-databases)
 * [Full list of options](#full-list)
 
 # Setup Katello with remote databases
@@ -17,7 +17,7 @@ There are two ways to deplay Katello/Foreman/Satellite with remote databases:
     * prepare box where the Katello will be installed and make sure the databases are accessible from the box
     * run foreman-installer with right parameters pointing to the databases
 
-2. Move of exiting DB to remote instances
+2. Migration of exiting DB to remote instances
     * prepare Postgres server with databases for Foreman a Candlepin and dedicated users owning them
     * prepare Mongo DB with user owning the pulp_databse
     * make sure the databases are accessible from the box where Katello is installed
@@ -157,8 +157,55 @@ To install and configure Katello we just need to run
 
 Note: for more related options and tips on SSL configuration see [Full list of options](#full-list)
 
-<a id="move-databases"></a>
-## Moving existing Katello in details 
+<a id="migrate-databases"></a>
+## Migration of existing Katello in details 
+We assume that Katello was installed and is running on `katello.example.com`.
+
+### Prepare remote databases
+Follow the instructions in [Prepare remote Mongo](#prepare-mongo) and [Prepare remote Postgres](#prepare-postgres) to make the remote database servers ready for migration.
+
+### Stop the Katello server
+Stop the Katello related services to minimize risk of the data changes during the migration
+```
+  katello-service stop
+  systemctl start postgresql
+  systemctl start mongod
+```
+
+### Dump databases
+Dump the local databases
+```
+runuser - postgres -c 'pg_dump -U postgres foreman -f foreman.sql'
+runuser - postgres -c 'pg_dump -U postgres candlepin -f candlepin.sql'
+mongodump --host localhost --port 27017 -d pulp_database --out mongo_dump
+```
+
+### Restore data in remote databases
+To restore the dumps on remote databases you don't need to have access to the DB servers. It can be done form the katello box.
+```
+PGPASSWORD='<FOREMAN_PASSWORD>' psql -h postgres.example.com -U foreman -d foreman < foreman.sql
+PGPASSWORD='<CANDLEPIN_PASSWORD>' psql -h postgres.example.com -U candlepin -d candlepin < candlepin.sql
+mongorestore --host mongo.example.com --db pulp_database --username pulp --password <PULP_PASSWORD> mongo_dump
+```
+Now the copy of the local database is also at the remote locations.
+
+### Update the configuration
+To update existing configuration of Katello we just need to run 
+```
+  foreman-installer --scenario katello \
+    --foreman-db-host postgres.example.com \ 
+    --foreman-db-password <FOREMAN_PASSWORD> \
+    --foreman-db-database foreman \
+    --katello-candlepin-db-host postgres.example.com \
+    --katello-candlepin-db-name candlepin \
+    --katello-candlepin-db-password <CANDLEPN_PASSWORD> \
+    --katello-candlepin-manage-db false \
+    --katello-pulp-db-username pulp \ 
+    --katello-pulp-db-password <PULP_PASSWORD> \ 
+    --katello-pulp-db-seeds “<mongo.example.com ip>:27017” \
+    --katello-pulp-db-name pulp_database
+```
+Installer also starts the services and everything should be up and ready at this point.
 
 <a id="full-list"></a>
 ## Full list of remote database related options in the installer
