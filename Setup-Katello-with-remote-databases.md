@@ -162,6 +162,43 @@ Note: for more related options and tips on SSL configuration see [Full list of o
 
 <a id="full-list"></a>
 ## Full list of remote database related options in the installer
+Foreman database related:
+```
+    --foreman-db-manage           if enabled, will install and configure the database server on this host
+    --foreman-db-database         Database 'production' database (e.g. foreman)
+    --foreman-db-host             Database 'production' host
+    --foreman-db-password         Database 'production' password, default is randomly generated
+    --foreman-db-pool             Database 'production' size of connection pool (current: 5)
+    --foreman-db-port             Database 'production' port
+    --foreman-db-root-cert        Root cert used to verify SSL connection to postgres
+    --foreman-db-sslmode          Database 'production' ssl mode
+    --foreman-db-username         Database 'production' user (e.g. foreman)
+```
 
+Candlepin database related:
+```
+    --katello-candlepin-db-host   Host with Candlepin DB
+    --katello-candlepin-db-name   Name of the Candlepin DB
+    --katello-candlepin-db-password  Candlepin DB password
+    --katello-candlepin-db-port   Port accepting connections to Candlepin DB
+    --katello-candlepin-db-ssl    Boolean indicating if the connection to the database should be over
+    --katello-candlepin-db-ssl-verify  Boolean indicating if the SSL connection to the database should be verified
+    --katello-candlepin-db-user   Candlepin DB user
+    --katello-candlepin-manage-db  Boolean indicating whether a database should be installed, this includes db creation and user
+```
 
-
+Mongo database related:
+```
+    --katello-pulp-db-ca-path     The ca_certs file contains a set of concatenated "certification authority" certificates,
+    --katello-pulp-db-name        Name of the database to use
+    --katello-pulp-db-password    The password to use for authenticating to the MongoDB server
+    --katello-pulp-db-replica-set  The name of replica set configured in MongoDB, if one is in use
+    --katello-pulp-db-seeds       Comma-separated list of hostname:port of database replica seed hosts
+    --katello-pulp-db-ssl         Whether to connect to the database server using SSL.
+    --katello-pulp-db-ssl-certfile  The certificate file used to identify the local connection against mongod.)
+    --katello-pulp-db-ssl-keyfile  A path to the private keyfile used to identify the local connection against mongod. If
+    --katello-pulp-db-unsafe-autoretry  If true, retry commands to the database if there is a connection error.
+    --katello-pulp-db-username    The user name to use for authenticating to the MongoDB server
+    --katello-pulp-db-verify-ssl  Specifies whether a certificate is required from the other side of the connection, and
+    --katello-pulp-db-write-concern  Write concern of 'majority' or 'all'. When 'all' is specified, 'w' is set to number of
+```
