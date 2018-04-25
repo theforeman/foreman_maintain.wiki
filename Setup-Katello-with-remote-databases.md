@@ -32,7 +32,7 @@ GOAL: To use remote Postgres database with Katello we have to:
 * be able to access the databases from katello box
 * the database user we use to connect to the database needs to own the database, i.e. it can create, alter and delete the tables, indexes and constraints. Note it is not required to be able to create the database itself.
 
-### Install postgress
+### Install Postgres
 Warning: This is just minimal testing setup which is not suitable for production.
 
 Assume our postgres server has hostname `postgres.example.com`.
@@ -45,7 +45,7 @@ Assume our postgres server has hostname `postgres.example.com`.
   systemctl enable postgresql
 ```
 
-Now we need to make postgre listen to inbound connections. 
+Now we need to make Postgres listen to inbound connections, please adjust these parameters to your own networking and security requirements. 
 
 Edit `/var/lib/pgsql/data/postgresql.conf`. Uncomment `listen_address` and modify its value to look like: 
 ```
@@ -251,7 +251,7 @@ Mongo database related:
 ```
 
 ### SSL configuration
-Here is sample installer command that sets up Postgres databases with SSL verification. The Postgress server has its own CA. The CA cert used by Candlepin needs to be stored in system trust (`/etc/pki/java/cacerts`) as there is no other way to pass it to Candlepin
+Here is sample installer command that sets up Postgres databases with SSL verification. The Postgres server has its own CA. The CA cert used by Candlepin needs to be stored in system trust (`/etc/pki/java/cacerts`) as there is no other way to pass it to Candlepin
 
 ```
   foreman-installer -S katello \
