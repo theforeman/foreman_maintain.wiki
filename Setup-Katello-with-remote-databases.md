@@ -2,6 +2,9 @@
 * [High level](#high-level)
 * [Prepare remote Postgres](#prepare-postgres)
 * [Prepare remote Mongo](#prepare-mongo)
+* [Fresh install in detail](#fresh-install)
+* [Moving existing Katello in details](#move-databases)
+* [Full list of options](#full-list)
 
 # Setup Katello with remote databases
 <a id="high-level"></a>
@@ -114,7 +117,51 @@ From `katello.example.com` test the mongo DB is accessible:
 ```
 If there are no errors we are done with database preparation. 
 
-
+<a id="fresh-install"></a>
 ## Fresh install in detail
+### Install katello package
+We assume the box where the Katello server will be installed has hostname `katello.example.com`.
 
+Follow the [documentation](https://theforeman.org/plugins/katello/3.5/installation/index.html) to install the `katello` package and do not run the `foreman-installer` yet.
+
+For Centos the steps could look like this
+```
+  yum -y localinstall https://fedorapeople.org/groups/katello/releases/yum/3.5/katello/el7/x86_64/katello-repos-latest.rpm
+  yum -y localinstall https://yum.theforeman.org/releases/1.16/el7/x86_64/foreman-release.rpm
+  yum -y localinstall https://yum.puppetlabs.com/puppetlabs-release-pc1-el-7.noarch.rpm
+  yum -y localinstall https://dl.fedoraproject.org/pub/epel/epel-release-latest-7.noarch.rpm
+  yum -y install foreman-release-scl python-django
+  yum -y update
+  yum -y install katello
+```
+
+### Prepare remote databases
+Follow the instructions in [Prepare remote Mongo](#prepare-mongo) and [Prepare remote Postgres](#prepare-postgres) to make the remote database servers ready for installation.
+
+### Run the installer
+To install and configure Katello we just need to run 
+```
+  foreman-installer --scenario katello \
+    --foreman-db-host postgres.example.com \ 
+    --foreman-db-password <FOREMAN_PASSWORD> \
+    --foreman-db-database foreman \
+    --katello-candlepin-db-host postgres.example.com \
+    --katello-candlepin-db-name candlepin \
+    --katello-candlepin-db-password <CANDLEPN_PASSWORD> \
+    --katello-candlepin-manage-db false \
+    --katello-pulp-db-username pulp \ 
+    --katello-pulp-db-password <PULP_PASSWORD> \ 
+    --katello-pulp-db-seeds “<mongo.example.com ip>:27017” \
+    --katello-pulp-db-name pulp_database
+```
+
+Note: for more related options and tips on SSL configuration see [Full list of options](#full-list)
+
+<a id="move-databases"></a>
 ## Moving existing Katello in details 
+
+<a id="full-list"></a>
+## Full list of remote database related options in the installer
+
+
+
