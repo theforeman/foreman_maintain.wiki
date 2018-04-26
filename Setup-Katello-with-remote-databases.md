@@ -151,7 +151,7 @@ To install and configure Katello we just need to run
     --katello-candlepin-manage-db false \
     --katello-pulp-db-username pulp \ 
     --katello-pulp-db-password <PULP_PASSWORD> \ 
-    --katello-pulp-db-seeds “<mongo.example.com ip>:27017” \
+    --katello-pulp-db-seeds “mongo.example.com:27017” \
     --katello-pulp-db-name pulp_database
 ```
 
@@ -175,17 +175,16 @@ Stop the Katello related services to minimize risk of the data changes during th
 ### Dump databases
 Dump the local databases
 ```
-runuser - postgres -c 'pg_dump -U postgres foreman -f foreman.sql'
-runuser - postgres -c 'pg_dump -U postgres candlepin -f candlepin.sql'
-mongodump --host localhost --port 27017 -d pulp_database --out mongo_dump
+  katello-backup --online --skip-pulp-content --preserve-directory -y /tmp/migration_backup
 ```
 
 ### Restore data in remote databases
-To restore the dumps on remote databases you don't need to have access to the DB servers. It can be done form the katello box.
+You can restore the SQL dumps to the remote databases from the katello system.
+
 ```
-PGPASSWORD='<FOREMAN_PASSWORD>' psql -h postgres.example.com -U foreman -d foreman < foreman.sql
-PGPASSWORD='<CANDLEPIN_PASSWORD>' psql -h postgres.example.com -U candlepin -d candlepin < candlepin.sql
-mongorestore --host mongo.example.com --db pulp_database --username pulp --password <PULP_PASSWORD> mongo_dump
+PGPASSWORD='<FOREMAN_PASSWORD>' psql -h postgres.example.com -U foreman -d foreman < /tmp/migration_backup/foreman.dump
+PGPASSWORD='<CANDLEPIN_PASSWORD>' psql -h postgres.example.com -U candlepin -d candlepin < /tmp/migration_backup/candlepin.dump
+mongorestore --host mongo.example.com --db pulp_database --username pulp --password <PULP_PASSWORD> /tmp/migration_backup/mongo_dump
 ```
 Now the copy of the local database is also at the remote locations.
 
@@ -202,7 +201,7 @@ To update existing configuration of Katello we just need to run
     --katello-candlepin-manage-db false \
     --katello-pulp-db-username pulp \ 
     --katello-pulp-db-password <PULP_PASSWORD> \ 
-    --katello-pulp-db-seeds “<mongo.example.com ip>:27017” \
+    --katello-pulp-db-seeds “mongo.example.com:27017” \
     --katello-pulp-db-name pulp_database
 ```
 Installer also starts the services and everything should be up and ready at this point.
@@ -249,6 +248,8 @@ Mongo database related:
     --katello-pulp-db-verify-ssl  Specifies whether a certificate is required from the other side of the connection, and
     --katello-pulp-db-write-concern  Write concern of 'majority' or 'all'. When 'all' is specified, 'w' is set to number of
 ```
+
+The actual option names may vary between versions. Check the actual naming with foreman-installer --full-help.
 
 ### SSL configuration
 Here is sample installer command that sets up Postgres databases with SSL verification. The Postgres server has its own CA. The CA cert used by Candlepin needs to be stored in system trust (`/etc/pki/java/cacerts`) as there is no other way to pass it to Candlepin
