@@ -101,13 +101,22 @@ Install and enable Mongo server
 ``` 
   yum -y localinstall https://dl.fedoraproject.org/pub/epel/epel-release-latest-7.noarch.rpm
   yum install -y mongodb mongodb-server
+```
+Enable authentication in `/etc/mongod.conf`
+```
+auth=true
+```
+
+Enable and start the service
+```
   systemctl start mongod
   systemctl enable mongod
 ```
 
 ### Create Pulp user and database 
 ```
-  mongo admin -u admin -p admin --eval "db.getSiblingDB('pulp_database').addUser('pulp', '<PULP_PASSWORD>')"
+  mongo admin -u admin -p admin --eval "db.createUser({user:'pulp',pwd:'<PULP_PASSWORD>',roles:[{role:'dbOwner', db:'pulp_database'},{ role: 'readWrite', db: 'pulp_database'}]})"
+
 ```
 
 ### Test it works
