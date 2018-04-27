@@ -191,8 +191,8 @@ Dump the local databases
 You can restore the SQL dumps to the remote databases from the katello system.
 
 ```
-PGPASSWORD='<FOREMAN_PASSWORD>' psql -h postgres.example.com -U foreman -d foreman < /tmp/migration_backup/foreman.dump
-PGPASSWORD='<CANDLEPIN_PASSWORD>' psql -h postgres.example.com -U candlepin -d candlepin < /tmp/migration_backup/candlepin.dump
+PGPASSWORD='<FOREMAN_PASSWORD>' pg_restore -h postgres.example.com -U foreman -d foreman < /tmp/migration_backup/foreman.dump
+PGPASSWORD='<CANDLEPIN_PASSWORD>' pg_restore -h postgres.example.com -U candlepin -d candlepin < /tmp/migration_backup/candlepin.dump
 mongorestore --host mongo.example.com --db pulp_database --username pulp --password <PULP_PASSWORD> /tmp/migration_backup/mongo_dump
 ```
 Now the copy of the local database is also at the remote locations.
@@ -204,6 +204,7 @@ To update existing configuration of Katello we just need to run
     --foreman-db-host postgres.example.com \ 
     --foreman-db-password <FOREMAN_PASSWORD> \
     --foreman-db-database foreman \
+    --foreman-db-manage false \
     --katello-candlepin-db-host postgres.example.com \
     --katello-candlepin-db-name candlepin \
     --katello-candlepin-db-password <CANDLEPN_PASSWORD> \
@@ -211,7 +212,8 @@ To update existing configuration of Katello we just need to run
     --katello-pulp-db-username pulp \ 
     --katello-pulp-db-password <PULP_PASSWORD> \ 
     --katello-pulp-db-seeds “mongo.example.com:27017” \
-    --katello-pulp-db-name pulp_database
+    --katello-pulp-db-name pulp_database \
+    --katello-pulp-manage-db false
 ```
 Installer also starts the services and everything should be up and ready at this point.
 
@@ -226,7 +228,7 @@ Foreman database related:
     --foreman-db-pool             Database 'production' size of connection pool (current: 5)
     --foreman-db-port             Database 'production' port
     --foreman-db-root-cert        Root cert used to verify SSL connection to postgres
-    --foreman-db-sslmode          Database 'production' ssl mode
+    --foreman-db-sslmode          Database 'production' ssl mode (disable|allow|prefer|require|verify-full)
     --foreman-db-username         Database 'production' user (e.g. foreman)
 ```
 
@@ -270,6 +272,7 @@ Here is sample installer command that sets up Postgres databases with SSL verifi
     --foreman-db-password foreman \
     --foreman-db-database foreman_2 \
     --foreman-db-root-cert /etc/pki/ca-trust/source/anchors/ca-chain.cert.pem \
+    --foreman-db-sslmode verify-full \
     --katello-candlepin-db-host postgres.example.com \
     --katello-candlepin-db-name candlepin_2 \
     --katello-candlepin-db-password candlepin \
