@@ -5,6 +5,7 @@
 * [Backup from snapshots](#backup-from-snapshots)
 * [Incremental backup](#incremental-backup)
 * [Skip Pulp repositories](#skip-pulp-repositories)
+* [Backup with remote databases](#backup-with-remote-databases)
 
 # Backup
 
@@ -64,6 +65,9 @@ There may be situations in which you want to see a system without its repository
 Please note you would not be able to restore a Katello instance from a directory where the Pulp database was skipped.
 
 ### Backup with remote databases
+For local databases (PgSQL, MongoDB) we prefer to archive the whole database data directory when the service is down. With the databases located on remote servers it is not possible and we store dump of the database instead. The dump is performed when all the other Katello related services are down and the server is in the maintenance mode so the data consistency is preserved.
+
+For snapshot strategy the dumps needs to be performed during the time when the services are down and when the snapshots are usually created and it will prolong the downtime necessary for the backup.  
 
 ### Steps and whitelisting
 
