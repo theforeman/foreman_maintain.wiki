@@ -72,8 +72,14 @@ Please note you would not be able to restore a Katello instance from a directory
 ## Offline backup
 
 ## Online backup
+The online backup is intended for making a copy of the data for debugging purposes only.
+The backup routine can not ensure 100% consistency while the backup is taking place as there is a chance there may be data mismatch between Mongo and Postgres databases while the services are live.
 
-Available options can be show with the `--help` (`-h`) switch.
+If you wish to utilize the online backup for production use you need to ensure that there are no modifications occurring during your backup run.
+
+During this backup a dump of the underlying databases (PgSQL, Mongo) is done. While Pulp repositories are archived we check for a changes in the data. When something changed the backup is re-run automatically so make sure there no repo syncs, promotions or other changes to the Pulp content performed during the backup. 
+
+Available options can be shown with the `--help` (`-h`) switch.
 ```
 # foreman-maintain backup online -h                                                            
 Usage:                                                                                                                                                                                               
@@ -92,6 +98,70 @@ Options:
     -i, --incremental PREVIOUS_BACKUP_DIR Backup changes since previous backup
     --features FEATURES           Foreman Proxy features to include in the backup. Valid features are tftp, dns, dhcp, openscap, and all. (comma-separated list)
     -h, --help                    print help
+```
+Sample run of online backup:
+
+```
+# foreman-maintain backup online -y /tmp/some/dir        
+Starting backup: 2018-04-30 20:20:45 +0000
+Running preparation steps required to run the next scenarios
+================================================================================
+Make sure Foreman DB is up: 
+/ Checking connection to the Foreman DB                               [OK]      
+--------------------------------------------------------------------------------
+Make sure Mongo DB is up: 
+- Checking connection to the Mongo DB                                 [OK]      
+--------------------------------------------------------------------------------
+Checks whether the tools for Mongo DB are installed:                  [OK]
+--------------------------------------------------------------------------------
+Make sure Candlepin DB is up: 
+| Checking connection to the Candlepin DB                             [OK]      
+--------------------------------------------------------------------------------
+
+
+Running Backup
+================================================================================
+Data consistency warning: 
+*** WARNING: The online backup is intended for making a copy of the data
+*** for debugging purposes only. The backup routine can not ensure 100% consistency while the
+*** backup is taking place as there is a chance there may be data mismatch between
+*** Mongo and Postgres databases while the services are live. If you wish to utilize the online backup
+*** for production use you need to ensure that there are no modifications occurring during
+*** your backup run.
+
+                                                                      [OK]      
+--------------------------------------------------------------------------------
+Prepare backup Directory: 
+Creating backup folder /tmp/some/dir/katello-backup-2018-04-30-20-20-45
+                                                                      [OK]
+--------------------------------------------------------------------------------
+Check if the directory exists and is writable:                        [OK]
+--------------------------------------------------------------------------------
+Generate metadata: 
+- Saving metadata to metadata.yml                                     [OK]      
+--------------------------------------------------------------------------------
+Backup config files: 
+- Collecting config files to backup                                   [OK]      
+--------------------------------------------------------------------------------
+Backup Pulp data: 
+\ Collecting Pulp data                                                [OK]      
+--------------------------------------------------------------------------------
+Backup Mongo online: 
+/ Getting dump of Mongo DB                                            [OK]      
+--------------------------------------------------------------------------------
+Backup Postgres global objects online:                                [OK]
+--------------------------------------------------------------------------------
+Backup Candlepin database online: 
+/ Getting Candlepin DB dump                                           [OK]      
+--------------------------------------------------------------------------------
+Backup Foreman database online: 
+/ Getting Foreman DB dump                                             [OK]      
+--------------------------------------------------------------------------------
+Compress backup data to save space:                                   [OK]
+--------------------------------------------------------------------------------
+
+Done with backup: 2018-04-30 20:21:09 +0000
+**** BACKUP Complete, contents can be found in: /tmp/some/dir/katello-backup-2018-04-30-20-20-45 ****
 ```
 
 ## Backup from snapshots
