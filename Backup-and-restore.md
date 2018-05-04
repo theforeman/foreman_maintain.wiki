@@ -6,6 +6,7 @@
 * [Incremental backup](#incremental-backup)
 * [Skip Pulp repositories](#skip-pulp-repositories)
 * [Backup with remote databases](#backup-with-remote-databases)
+* [Steps and skipping parts of backup](#steps-and-skipping-parts-of-backup)
 
 # Backup
 
@@ -69,8 +70,87 @@ For local databases (PgSQL, MongoDB) we prefer to archive the whole database dat
 
 For snapshot strategy the dumps needs to be performed during the time when the services are down and when the snapshots are usually created and it will prolong the downtime necessary for the backup.  
 
-### Steps and whitelisting
+### Steps and skipping parts of backup
+In general every `foreman-maintain` command consists of one or more `steps`. Steps matching certain criteria become execution scenario for the command. It is possible to explicitly exclude certain steps from the scenario using `--whitelist <coma-separated list of step labels>` option. E.g. lets do online backup without metadata:
 
+```
+# foreman-maintain backup online --whitelist backup-metadata  -y /tmp/some/dir
+Starting backup: 2018-05-03 03:20:35 +0000
+Running preparation steps required to run the next scenarios
+================================================================================
+Make sure Foreman DB is up: 
+/ Checking connection to the Foreman DB                               [OK]      
+--------------------------------------------------------------------------------
+Make sure Mongo DB is up: 
+- Checking connection to the Mongo DB                                 [OK]      
+--------------------------------------------------------------------------------
+Checks whether the tools for Mongo DB are installed:                  [OK]
+--------------------------------------------------------------------------------
+Make sure Candlepin DB is up: 
+\ Checking connection to the Candlepin DB                             [OK]      
+--------------------------------------------------------------------------------
+
+
+Running Backup
+================================================================================
+Data consistency warning: 
+*** WARNING: The online backup is intended for making a copy of the data
+*** for debugging purposes only. The backup routine can not ensure 100% consistency while the
+*** backup is taking place as there is a chance there may be data mismatch between
+*** Mongo and Postgres databases while the services are live. If you wish to utilize the online backup
+*** for production use you need to ensure that there are no modifications occurring during
+*** your backup run.
+
+                                                                      [OK]      
+--------------------------------------------------------------------------------
+Prepare backup Directory: 
+Creating backup folder /tmp/some/dir/katello-backup-2018-05-03-03-20-35
+                                                                      [OK]
+--------------------------------------------------------------------------------
+Check if the directory exists and is writable:                        [OK]
+--------------------------------------------------------------------------------
+Generate metadata:                                                    [SKIPPED]
+--------------------------------------------------------------------------------
+Backup config files: 
+\ Collecting config files to backup                                   [OK]      
+--------------------------------------------------------------------------------
+Backup Pulp data: 
+- Collecting Pulp data                                                [OK]      
+--------------------------------------------------------------------------------
+Backup Mongo online: 
+| Getting dump of Mongo DB                                            [OK]      
+--------------------------------------------------------------------------------
+Backup Postgres global objects online:                                [OK]
+--------------------------------------------------------------------------------
+Backup Candlepin database online: 
+\ Getting Candlepin DB dump                                           [OK]      
+--------------------------------------------------------------------------------
+Backup Foreman database online: 
+- Getting Foreman DB dump                                             [OK]      
+--------------------------------------------------------------------------------
+Compress backup data to save space:                                   [OK]
+--------------------------------------------------------------------------------
+
+Done with backup: 2018-05-03 03:20:42 +0000
+**** BACKUP Complete, contents can be found in: /tmp/some/dir/katello-backup-2018-05-03-03-20-35 ****
+```
+You can see the metadata step was skipped.
+
+To see a list of available step labels use:
+```
+foreman-maintain advanced procedure run -h
+``` 
+
+In some cases it make sense to run one individual step, e.g. collect config files for debugging purposes:
+```
+# foreman-maintain advanced procedure run backup-config-files --backup-dir /tmp/backup
+Running ForemanMaintain::Scenario
+================================================================================
+Backup config files: 
+\ Collecting config files to backup                                   [OK]      
+--------------------------------------------------------------------------------
+```
+ 
 ### Backup directory names
 
 ## Offline backup
