@@ -7,6 +7,7 @@
 * [Skip Pulp repositories](#skip-pulp-repositories)
 * [Backup with remote databases](#backup-with-remote-databases)
 * [Steps and skipping parts of backup](#steps-and-skipping-parts-of-backup)
+* [Directory names](#directory-names)
 
 # Backup
 
@@ -151,7 +152,24 @@ Backup config files:
 --------------------------------------------------------------------------------
 ```
  
-### Backup directory names
+### Directory names
+By default the backup is stored in subdirectory named `<katello|foreman|satellite|capsule>-backup-YYYY-MM-DD-hh-mm-ss` in a directory provided on a command line.
+
+If you need to set the directory name yourself use switch `--preserve-directory` and the backup will be stored in the directory you provide on the command line. Be aware that user `postgres` needs write access to that directory if you have local PgSQL database.
+
+```
+foreman-maintain backup online -y --preserve-directory /tmp/my_backup_dir
+Starting backup: 2018-05-03 04:03:22 +0000
+Running preparation steps required to run the next scenarios
+================================================================================
+... LIST SHORTENED ...
+
+Done with backup: 2018-05-03 04:03:41 +0000
+**** BACKUP Complete, contents can be found in: /tmp/my_backup_dir ****
+```
+Note there was no subdir created. 
+
+Also note that when using `--preserve-directory` no data are removed from it when the backup fail.
 
 ## Offline backup
 
