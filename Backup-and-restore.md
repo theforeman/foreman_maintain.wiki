@@ -172,6 +172,33 @@ Note there was no subdir created.
 Also note that when using `--preserve-directory` no data are removed from it when the backup fail.
 
 ## Offline backup
+Offline backup is safe way to backup your server for later restoring. All the services are down during the backup and the instance is in a maintenance mode thus not accessible from outside. The instance is started back into normal after the backup finished.
+
+Possible options are:
+```
+# foreman-maintain backup offline -h
+Usage:
+    foreman-maintain backup offline [OPTIONS] BACKUP_DIR
+
+Parameters:
+    BACKUP_DIR                    Path to backup dir
+
+Options:
+    -y, --assumeyes               Automatically answer yes for all questions
+    -w, --whitelist whitelist     Comma-separated list of labels of steps to be skipped
+    -f, --force                   Force steps that would be skipped as they were already run
+    -s, --skip-pulp-content       Do not backup Pulp content
+    -p, --preserve-directory      Do not create a time-stamped subdirectory
+    -t, --split-pulp-tar SPLIT_SIZE Split pulp data into files of a specified size, i.e. (100M, 50G). See '--tape-length' in 'info tar' for all sizes
+    -i, --incremental PREVIOUS_BACKUP_DIR Backup changes since previous backup
+    --features FEATURES           Foreman Proxy features to include in the backup. Valid features are tftp, dns, dhcp, openscap, and all. (comma-separated list)
+    --include-db-dumps            Also dump full database schema before offline backup
+    -h, --help                    print help
+```
+As the archives of Pulp data can be large it may be useful to split it into volumes using `--split-pulp-tar` options. 
+
+There is also `--include-db-dumps` option to take extra dumps of the DBs and store them with the backup. Note the dumps are done with all the service running so the data integrity among DBs is not ensured. If you want to rely on the dumps during restore, make sure all the services but local DBs are down prior running
+the backup.
 
 ## Online backup
 The online backup is intended for making a copy of the data for debugging purposes only.
@@ -267,5 +294,32 @@ Done with backup: 2018-04-30 20:21:09 +0000
 ```
 
 ## Backup from snapshots
+This kind of backup is similar to offline backup but it minimizes the down time necessary to perform the backup by doing the backup from disk snapshots. Taking the snapshots is the only time when the instance needs to be down while the rest of the backup can be performed with services up and accessible.
+
+It is recommended to mount the snapshots to different logical volume than where the DBs are. Otherwise the snapshot size will be at least the size of the actual database. This is checked during the backup and warning is raised.
+
+Possible options are:
+```
+# foreman-maintain backup snapshot -h
+Usage:
+    foreman-maintain backup snapshot [OPTIONS] BACKUP_DIR
+
+Parameters:
+    BACKUP_DIR                    Path to backup dir
+
+Options:
+    -y, --assumeyes               Automatically answer yes for all questions
+    -w, --whitelist whitelist     Comma-separated list of labels of steps to be skipped
+    -f, --force                   Force steps that would be skipped as they were already run
+    -s, --skip-pulp-content       Do not backup Pulp content
+    -p, --preserve-directory      Do not create a time-stamped subdirectory
+    -t, --split-pulp-tar SPLIT_SIZE Split pulp data into files of a specified size, i.e. (100M, 50G). See '--tape-length' in 'info tar' for all sizes
+    -i, --incremental PREVIOUS_BACKUP_DIR Backup changes since previous backup
+    --features FEATURES           Foreman Proxy features to include in the backup. Valid features are tftp, dns, dhcp, openscap, and all. (comma-separated list)
+    -d, --snapshot-mount-dir SNAPSHOT_MOUNT_DIR Override default directory ('/var/snap/') where the snapshots will be mounted (default: "/var/snap/")
+    -b, --snapshot-block-size SNAPSHOT_BLOCK_SIZE Override default block size (2G) (default: "2G")
+    -h, --help                    print help
+```
+
 
 Note: documentation based on [katello docs](https://theforeman.org/plugins/katello/3.5/user_guide/backup/index.html)
