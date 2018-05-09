@@ -321,5 +321,8 @@ Options:
     -h, --help                    print help
 ```
 
+### Backup security
+
+A backup can contain sensitive information such as hostnames and ssh keys. It is recommended that you store backups in a secure location or encrypt them.
 
 Note: documentation based on [katello docs](https://theforeman.org/plugins/katello/3.5/user_guide/backup/index.html)
