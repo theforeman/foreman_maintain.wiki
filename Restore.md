@@ -1,5 +1,7 @@
 ## Table of contents
 * [Overview](#restore)
+* [Supported Systems](#supported-systems)
+* [Backup Verification](#backup-verification)
 * [Important Warning](#important-warning)
 * [Restore Incremental Backups](#restore-incremental-backups)
 * [After Restore](#after-restore)
@@ -10,7 +12,7 @@ Note: We assume all the foreman-maintain commands are run as a root user.
 
 `foreman-maintain restore` will restore any backup created using `foreman-maintain backup` or `katello-backup`. To restore your backup, run `foreman-maintain restore <BACKUP_DIR>`. All available options can be found with `foreman-maintain restore --help`.
 
-### Supported systems
+## Supported systems
 
 Restore works on the following:
 * Katello
@@ -18,7 +20,7 @@ Restore works on the following:
 * Satellite (>=6.3) 
 * Capsule (>=6.3)
 
-### Backup Verification
+## Backup Verification
 
 The command will verify your backup has the correct files for the associated system present in the directory. This looks like the following (ran on katello system):
 
