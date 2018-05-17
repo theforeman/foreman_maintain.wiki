@@ -64,7 +64,7 @@ There may be situations in which you want to see a system without its repository
 ```
   # foreman-maintain backup <online|offline|snapshot> --skip-pulp-content /tmp/backup
 ```
-Please note you would not be able to restore a Katello instance from a directory where the Pulp database was skipped.
+`--skip-pulp-content` skips backing up /var/lib/pulp, this option is for debugging purposes or if you plan to copy /var/lib/pulp in other ways, such as rsync or shared storage. You will not have a complete backup if you use this option.
 
 ### Backup with remote databases
 For local databases (PgSQL, MongoDB) we prefer to archive the whole database data directory when the service is down. With the databases located on remote servers it is not possible and we store dump of the database instead. The dump is performed when all the other Katello related services are down and the server is in the maintenance mode so the data consistency is preserved.
