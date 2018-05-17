@@ -1,4 +1,4 @@
-## Table of content
+## Table of contents
 * [Overview](#backup)
 * [Online backup](#online-backup)
 * [Offline backup](#offline-backup)
