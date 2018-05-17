@@ -1,8 +1,8 @@
 ## Table of contents
 * [Overview](#restore)
+* [Important Warning](#important-warning)
 * [Supported Systems](#supported-systems)
 * [Backup Verification](#backup-verification)
-* [Important Warning](#important-warning)
 * [Restore Incremental Backups](#restore-incremental-backups)
 * [After Restore](#after-restore)
 
@@ -11,6 +11,18 @@
 Note: We assume all the foreman-maintain commands are run as a root user.
 
 `foreman-maintain restore` will restore any backup created using `foreman-maintain backup` or `katello-backup`. To restore your backup, run `foreman-maintain restore <BACKUP_DIR>`. All available options can be found with `foreman-maintain restore --help`.
+
+
+## Important Warning
+
+**Restore will drop databases and reset using foreman/satellite-installer.** After this, the databases are restored from backup. The command will display a yes/no prompt that can be bypassed using the `-y` flag. The warning looks like this:
+
+```
+WARNING: This script will drop and restore your database.
+Your existing installation will be replaced with the backup database.
+Once this operation is complete there is no going back.
+Do you want to proceed?, [y(yes), q(quit)] y
+```
 
 ## Supported systems
 
@@ -33,18 +45,6 @@ An offline backup directory contains: mongo_data.tar.gz, pgsql_data.tar.gz
 A logical backup directory contains: mongo_dump, candlepin.dump, foreman.dump, mongo_data.tar.gz, pgsql_data.tar.gz
 Including pulp_data.tar is optional and will restore pulp data to the filesystem if included.
 ```
-
-## Important Warning
-
-**Restore will drop databases and reset using foreman/satellite-installer.** After this, the databases are restored from backup. The command will display a yes/no prompt that can be bypassed using the `-y` flag. The warning looks like this:
-
-```
-WARNING: This script will drop and restore your database.
-Your existing installation will be replaced with the backup database.
-Once this operation is complete there is no going back.
-Do you want to proceed?, [y(yes), q(quit)] y
-```
-
 ## Restore Incremental Backups
 
 You must restore incremental backups by first restoring the full backup and then the incremental backups in order sequentially starting with the oldest. i.e.
