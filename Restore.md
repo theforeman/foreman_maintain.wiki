@@ -1,4 +1,4 @@
-## Table of content
+## Table of contents
 * [Overview](#restore)
 * [Important Warning](#important-warning)
 * [Restore Incremental Backups](#restore-incremental-backups)
