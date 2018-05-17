@@ -47,7 +47,7 @@ Including pulp_data.tar is optional and will restore pulp data to the filesystem
 ```
 ## Restore Incremental Backups
 
-You must restore incremental backups by first restoring the full backup and then the incremental backups in order sequentially starting with the oldest. i.e.
+You must restore incremental backups by first restoring the full backup, then the incremental backups in order sequentially starting with the oldest. i.e.
 
 ```
 foreman-maintain restore /tmp/backups/FULL_BACKUP
