@@ -49,6 +49,7 @@ An example with full backup on Sunday and incremental backup for all other weekd
 
 ```bash
 #!/bin/bash -e
+export PATH=/sbin:/bin:/usr/sbin:/usr/bin
 DESTINATION=/var/backup
 if [[ $(date +%w) == 0 ]]; then
   foreman-maintain backup offline $DESTINATION
@@ -58,6 +59,7 @@ else
 fi
 exit 0
 ```
+Note that the foreman-maintain requires `/sbin` and `/usr/sbin` directories to be in PATH which is not always the case for cron.
 
 ### Skip Pulp repositories
 There may be situations in which you want to see a system without its repository information. You can skip backing up the Pulp database with the following option:
