@@ -1,12 +1,11 @@
 ## Version locking
 Version locking feature is there to protect Foreman installation from breakages caused
 by unwanted upgrades of the related rpm packages. The feature locks selected packages
-using yum versionlock plugin. As a result the unlocked system packages can be freely updated
-and the system can keep up with the security updates.
+using yum versionlock plugin.
 
 ### What packages it locks
-Installed packages from Foreman/Satellite repo. The locking tool finds the repo foreman-installer
- is installed from and selects all the installed packages it contains.
+All packages from Foreman/Satellite repo. The locking tool finds the repo foreman-installer
+ is installed from and selects all packages it contains.
 
 ### How it works
 Version locking is implemented in two places. Foreman-maintain do the actual locking and unlocking.
